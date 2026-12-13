@@ -1,0 +1,21 @@
+---
+import { SITE } from "../../config/site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mx-auto mt-16 w-full max-w-4xl px-4 pb-12 sm:px-6">
+  <div
+    class="flex flex-col items-start justify-between gap-4 border-t border-line pt-6 text-sm text-text-muted sm:flex-row sm:items-center"
+  >
+    <p>
+      © {year} <span class="font-semibold text-text">{SITE.name}</span>. MIT License.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <a href="/blog/" class="transition-colors hover:text-accent">블로그</a>
+      <a href="/about/" class="transition-colors hover:text-accent">소개</a>
+      <a href="/rss.xml" class="transition-colors hover:text-accent">RSS</a>
+      <a href="/sitemap-index.xml" class="transition-colors hover:text-accent">사이트맵</a>
+    </div>
+  </div>
+</footer>

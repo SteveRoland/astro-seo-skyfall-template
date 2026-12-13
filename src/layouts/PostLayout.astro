@@ -1,0 +1,180 @@
+---
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import Breadcrumbs from "../components/seo/Breadcrumbs.astro";
+import JsonLd from "../components/seo/JsonLd.astro";
+import { SITE } from "../config/site";
+import {
+  estimateReadingMinutes,
+  formatKoreanDate,
+  type BlogEntry,
+} from "../lib/content";
+import { buildBlogPostingSchema, resolveSeoMeta } from "../lib/seo";
+import { getPostPath } from "../lib/urls";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  post: BlogEntry;
+}
+
+const { post } = Astro.props;
+const postPath = getPostPath(post.id);
+const authorEntry = await getEntry(post.data.author);
+const authorName = authorEntry?.data.name ?? SITE.name;
+const authorRole = authorEntry?.data.role;
+const authorBio = authorEntry?.data.bio;
+const authorUrl = authorEntry?.data.url;
+const readingMinutes = estimateReadingMinutes(post.body);
+
+const coverImageSrc = post.data.coverImage?.src;
+const seoInput = {
+  title: post.data.title,
+  description: post.data.description,
+  pathname: postPath,
+  canonicalUrl: post.data.canonicalUrl,
+  ogType: "article" as const,
+  ogImage: coverImageSrc,
+  ogImageAlt: post.data.coverAlt ?? post.data.title,
+  noindex: post.data.noindex,
+  nofollow: post.data.nofollow,
+  publishedTime: post.data.pubDate,
+  modifiedTime: post.data.updatedDate,
+  authorName,
+  tags: post.data.tags,
+};
+
+const resolvedSeo = resolveSeoMeta(seoInput);
+const articleSchema = buildBlogPostingSchema({
+  title: post.data.title,
+  description: resolvedSeo.description,
+  canonicalUrl: resolvedSeo.canonical,
+  imageUrl: resolvedSeo.ogImage,
+  publishedTime: post.data.pubDate,
+  modifiedTime: post.data.updatedDate,
+  authorName,
+  authorUrl,
+  tags: post.data.tags,
+});
+
+const breadcrumbItems = [
+  { label: "홈", href: "/" },
+  { label: "블로그", href: "/blog/" },
+  { label: post.data.title, href: postPath },
+];
+---
+
+<BaseLayout {...seoInput}>
+  <Fragment slot="head">
+    <JsonLd data={articleSchema} />
+  </Fragment>
+
+  <div class="rounded-3xl border border-line bg-surface p-6 shadow-shell sm:p-10">
+    <Breadcrumbs items={breadcrumbItems} />
+
+    <article class="mx-auto max-w-[70ch]">
+      <header class="border-b border-line pb-7">
+        <div class="mb-4 flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-full bg-accent-soft px-3 py-1 font-semibold text-accent-strong">
+            {post.data.category}
+          </span>
+          {
+            post.data.noindex && (
+              <span class="rounded-full bg-badge px-3 py-1 font-bold text-badge-text">
+                검색 색인 제외 (noindex)
+              </span>
+            )
+          }
+        </div>
+
+        <h1 class="text-2xl font-extrabold tracking-tight text-text sm:text-4xl sm:leading-tight">
+          {post.data.title}
+        </h1>
+
+        <p class="mt-4 text-base leading-relaxed text-text-sub sm:text-lg">
+          {post.data.description}
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-text-muted">
+          <span class="font-semibold text-text">{authorName}</span>
+          <span aria-hidden="true" class="text-text-faint">·</span>
+          <time datetime={post.data.pubDate.toISOString()}>
+            {formatKoreanDate(post.data.pubDate)}
+          </time>
+          {
+            post.data.updatedDate && (
+              <>
+                <span aria-hidden="true" class="text-text-faint">
+                  ·
+                </span>
+                <span>
+                  수정{" "}
+                  <time datetime={post.data.updatedDate.toISOString()}>
+                    {formatKoreanDate(post.data.updatedDate)}
+                  </time>
+                </span>
+              </>
+            )
+          }
+          <span aria-hidden="true" class="text-text-faint">·</span>
+          <span>약 {readingMinutes}분 읽기</span>
+        </div>
+      </header>
+
+      {
+        post.data.coverImage && (
+          <figure class="my-8 overflow-hidden rounded-2xl border border-line">
+            <Image
+              src={post.data.coverImage}
+              alt={post.data.coverAlt ?? post.data.title}
+              loading="eager"
+              fetchpriority="high"
+              class="h-auto w-full object-cover"
+            />
+          </figure>
+        )
+      }
+
+      <div class="prose-skyfall mt-8">
+        <slot />
+      </div>
+
+      {
+        post.data.tags.length > 0 && (
+          <div class="mt-10 border-t border-line pt-6">
+            <ul class="flex flex-wrap gap-2" aria-label="글 태그">
+              {post.data.tags.map((tag) => (
+                <li class="rounded-full border border-line bg-panel px-3 py-1 text-xs font-medium text-text-sub">
+                  #{tag}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      {
+        authorBio && (
+          <aside
+            aria-label="작성자 소개"
+            class="mt-8 rounded-2xl border border-line bg-panel p-5 sm:p-6"
+          >
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <p class="text-base font-bold text-text">{authorName}</p>
+              {authorRole && <p class="text-xs font-medium text-accent-strong">{authorRole}</p>}
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-text-sub">{authorBio}</p>
+          </aside>
+        )
+      }
+
+      <div class="mt-10 flex justify-start">
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2 text-sm font-semibold text-text transition-colors hover:border-accent/40 hover:text-accent"
+        >
+          ← 블로그 목록으로 돌아가기
+        </a>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

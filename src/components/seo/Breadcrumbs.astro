@@ -1,0 +1,49 @@
+---
+import { buildBreadcrumbSchema, type BreadcrumbItem } from "../../lib/seo";
+import { normalizePath } from "../../lib/urls";
+import JsonLd from "./JsonLd.astro";
+
+interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const normalizedItems = items.map((item) => ({
+  label: item.label,
+  href: normalizePath(item.href),
+}));
+const schema = buildBreadcrumbSchema(normalizedItems);
+---
+
+<JsonLd data={schema} />
+
+<nav aria-label="현재 위치" class="mb-6">
+  <ol class="flex flex-wrap items-center gap-1.5 text-sm text-text-muted">
+    {
+      normalizedItems.map((item, idx) => {
+        const isLast = idx === normalizedItems.length - 1;
+        return (
+          <li class="inline-flex items-center gap-1.5">
+            {idx > 0 && (
+              <span aria-hidden="true" class="text-text-faint select-none">
+                /
+              </span>
+            )}
+            {isLast ? (
+              <span aria-current="page" class="font-medium text-text">
+                {item.label}
+              </span>
+            ) : (
+              <a
+                href={item.href}
+                class="transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {item.label}
+              </a>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>

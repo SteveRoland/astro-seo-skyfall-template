@@ -1,0 +1,40 @@
+{
+  "name": "astro-seo-skyfall",
+  "version": "0.1.0",
+  "description": "한국어 콘텐츠와 기술적 SEO 정확성에 집중한 Astro 무료 블로그 템플릿",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "verify:seo": "node scripts/verify-seo.mjs",
+    "verify": "npm run check && npm run build && npm run verify:seo",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "keywords": [
+    "astro",
+    "seo",
+    "blog",
+    "korean",
+    "template",
+    "tailwindcss",
+    "skyfall"
+  ],
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  }
+}

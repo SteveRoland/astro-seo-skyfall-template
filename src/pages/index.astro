@@ -1,0 +1,112 @@
+---
+import PostCard from "../components/blog/PostCard.astro";
+import JsonLd from "../components/seo/JsonLd.astro";
+import { SITE } from "../config/site";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getIndexablePosts } from "../lib/content";
+import { buildWebsiteSchema } from "../lib/seo";
+
+const posts = await getIndexablePosts();
+const featuredPost = posts.find((post) => post.data.featured) ?? posts[0];
+const recentPosts = posts.filter((post) => post.id !== featuredPost?.id).slice(0, 4);
+const websiteSchema = buildWebsiteSchema();
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <Fragment slot="head">
+    <JsonLd data={websiteSchema} />
+  </Fragment>
+
+  <!-- Hero Section -->
+  <section
+    class="rounded-3xl border border-line bg-surface p-7 shadow-shell sm:p-11"
+  >
+    <div class="max-w-2xl">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold text-accent-strong"
+      >
+        Astro 7 · 한국어 SEO 블로그 템플릿
+      </span>
+
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-text sm:text-5xl sm:leading-[1.18]">
+        콘텐츠에만 집중하세요.<br />
+        기술적 SEO는 테마가 지킵니다.
+      </h1>
+
+      <p class="mt-4 text-base leading-relaxed text-text-sub sm:text-lg">
+        단일 설정 파일로 도메인·canonical·구조화 데이터·RSS·사이트맵을 일관되게 생성하고,
+        배포 전 자동 검증 스크립트로 SEO 오류를 미리 잡아내는 무료 Astro 템플릿입니다.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a
+          href="/blog/"
+          class="inline-flex items-center justify-center rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-colors hover:bg-accent-strong"
+        >
+          블로그 글 둘러보기 →
+        </a>
+        <a
+          href="/about/"
+          class="inline-flex items-center justify-center rounded-full border border-line bg-panel px-5 py-2.5 text-sm font-semibold text-text transition-colors hover:border-accent/40 hover:text-accent"
+        >
+          SEO 설계 원칙 보기
+        </a>
+      </div>
+    </div>
+
+    <dl class="mt-9 grid grid-cols-1 gap-3 border-t border-line pt-7 sm:grid-cols-3">
+      <div class="rounded-2xl border border-line bg-panel px-4 py-3.5">
+        <dt class="text-xs font-semibold text-text-muted">단일 진실 원천 (SSOT)</dt>
+        <dd class="mt-1 text-sm font-bold text-text">도메인·메타·피드 1곳에서 제어</dd>
+      </div>
+      <div class="rounded-2xl border border-line bg-panel px-4 py-3.5">
+        <dt class="text-xs font-semibold text-text-muted">명확한 공개·색인 정책</dt>
+        <dd class="mt-1 text-sm font-bold text-text">draft · noindex · 예약 발행 분리</dd>
+      </div>
+      <div class="rounded-2xl border border-line bg-panel px-4 py-3.5">
+        <dt class="text-xs font-semibold text-text-muted">배포 전 자동 SEO 검증</dt>
+        <dd class="mt-1 text-sm font-bold text-text">빌드 산출물(dist/) 무결성 검사</dd>
+      </div>
+    </dl>
+  </section>
+
+  <!-- Featured Post -->
+  {
+    featuredPost && (
+      <section class="mt-10" aria-labelledby="featured-heading">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 id="featured-heading" class="flex items-center gap-2 text-lg font-extrabold text-text sm:text-xl">
+            <span aria-hidden="true" class="inline-block h-4 w-1 rounded-full bg-accent" />
+            추천 아티클
+          </h2>
+          <span class="text-xs font-medium text-text-muted">에디터 선정</span>
+        </div>
+        <PostCard post={featuredPost} featured />
+      </section>
+    )
+  }
+
+  <!-- Latest Posts Grid -->
+  {
+    recentPosts.length > 0 && (
+      <section class="mt-10" aria-labelledby="recent-heading">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 id="recent-heading" class="flex items-center gap-2 text-lg font-extrabold text-text sm:text-xl">
+            <span aria-hidden="true" class="inline-block h-4 w-1 rounded-full bg-accent" />
+            최신 글
+          </h2>
+          <a
+            href="/blog/"
+            class="text-sm font-semibold text-accent-strong transition-colors hover:text-accent"
+          >
+            전체 글 보기 ({posts.length}) →
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {recentPosts.map((post) => <PostCard post={post} />)}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

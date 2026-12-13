@@ -1,0 +1,57 @@
+---
+import { SITE } from "../../config/site";
+import { normalizePath } from "../../lib/urls";
+import ThemeToggle from "./ThemeToggle.astro";
+
+const currentPath = normalizePath(Astro.url.pathname);
+---
+
+<header class="mx-auto w-full max-w-4xl px-4 pt-6 pb-4 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <a
+      href="/"
+      class="inline-flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-text transition-opacity hover:opacity-85"
+    >
+      <span
+        aria-hidden="true"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-sm font-black text-white shadow-sm"
+      >
+        S
+      </span>
+      <span>{SITE.name}</span>
+    </a>
+
+    <div class="flex items-center gap-2.5">
+      <nav
+        aria-label="주요 메뉴"
+        class="flex items-center gap-1 rounded-full border border-line bg-panel p-1"
+      >
+        {
+          SITE.nav.map((item) => {
+            const target = normalizePath(item.href);
+            const isActive =
+              target === "/"
+                ? currentPath === "/"
+                : currentPath === target || currentPath.startsWith(target);
+            return (
+              <a
+                href={target}
+                aria-current={isActive ? "page" : undefined}
+                class:list={[
+                  "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm",
+                  isActive
+                    ? "bg-accent text-white shadow-xs"
+                    : "text-text-sub hover:bg-surface hover:text-text",
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })
+        }
+      </nav>
+
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
